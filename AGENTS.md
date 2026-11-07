@@ -18,7 +18,7 @@ The canonical sequence is documented **only** in `docs/01-Architecture.md`.
 | Path | What it is |
 |---|---|
 | `src/` | Framework source (TS strict). **Public API = `src/index.ts`.** Core runtime: `MainProcess`, `Bootstrap`, `ServiceLoader`, `Container`; devices: `service/Device.ts`; plus `ports/`, `actions/`, `metrics/`, `validator/` (`Rule`/`Validator`), `errors/` (`ErrorManager`/`CoreError`). |
-| `src/boot/` | Boot classes: `BootClass` base, `DeviceManager`, `DeviceFileStorage`, `StructureStorage`, `ServiceLogger`, `PortLogger`, `BootDatabase` (+ `Sqlite`/`Memory`), `boot/metrics/` (`BootDeviceMetrics`, `JournalDbMetrics`, `VrackDbMetrics`). |
+| `src/boot/` | Boot classes: `BootClass` base + the bootlist devices (list & roles — paragraph below; details in `docs/07-Bootstrap.md`). |
 | `test/` | Vitest: `smoke.test.ts` (strict public-API set), `unit/`, `integration/` (real `MainProcess`: service, device-status/-stop, hot-devices, resource-registry, boot-database, loggers), `typing/`, `fixtures/` (test devices & boot classes). |
 | `docs/` | Canonical docs, numbered 00–11, one topic per file (map — README). |
 | `lib/` | **Build output (CJS + .d.ts), committed (installed from git). Never hand-edit** — `npm run build`. |
@@ -45,18 +45,15 @@ Boot classes: `DEFAULT_BOOTLIST` = `DeviceManager` (**required**), `DeviceFileSt
    **only** in `docs/11-API.md` and pinned by `test/smoke.test.ts`. Add the table
    row *before* exporting; record deprecations there and in `CHANGELOG.md`; don't
    remove/rename exports without reason.
-3. **Internal ≠ public.** Dynamic composition management (`ServiceLoader.addDevice`
-   / `removeDevice` / `addConnection`, `Container.startDevice` / `removeDevice` /
-   `addConnection`) is `@internal`: code and tests stay, docs must not present it as public.
-4. **Errors are coded:** `ErrorManager.make('CODE', data)` with a code registered
+3. **Errors are coded:** `ErrorManager.make('CODE', data)` with a code registered
    for the module; never bare `Error` for expected failures; unexpected exceptions
    in handlers are wrapped (fail-closed) — let them bubble. Full list — `docs/08-Errors.md`.
-5. **Docs: one topic per file.** Startup sequence **only** in `docs/01`, error codes
+4. **Docs: one topic per file.** Startup sequence **only** in `docs/01`, error codes
    **only** in `docs/08`; elsewhere link, don't duplicate.
-6. **Never hand-edit `lib/`** — after `src/` changes run `npm run build` (it's committed).
-7. **Event-based & testable:** new behavior gets a test (unit/integration split);
+5. **Never hand-edit `lib/`** — after `src/` changes run `npm run build` (it's committed).
+6. **Event-based & testable:** new behavior gets a test (unit/integration split);
    reuse `test/fixtures/devices/testkit/`.
-8. **Style:** TS strict; ESLint (`eslint:recommended` + `@typescript-eslint/recommended`);
+7. **Style:** TS strict; ESLint (`eslint:recommended` + `@typescript-eslint/recommended`);
    match the style of the file you edit.
 
 ## Good first moves
