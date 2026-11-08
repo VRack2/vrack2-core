@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { IntervalMs, SingleDB } from "vrack-db";
+import { Interval, SingleDB } from "vrack-db";
 import { StorageTypes } from "vrack-db";
 import IDeviceEvent from "../../service/IDeviceEvent";
 import IMetricSettings from "../../metrics/IMetricSettings";
@@ -22,7 +22,9 @@ import JournalDbMetrics from "./JournalDbMetrics";
  *
  * Using a database vrack-db. Collects and stores container metrics in memory.
  * Retention is service-level (`retentions` boot-class option) and applies to
- * every metric; the time unit is always ms. Metric declarations are metadata:
+ * every metric; the time unit is always seconds (vrack-db base `Interval`,
+ * MTU = second — the same read() unit as JournalDbMetrics). Metric
+ * declarations are metadata:
  * exact declarations create the series up front, group members and
  * undeclared names create it lazily on the first write.
  *
@@ -95,7 +97,7 @@ export default class VrackDbMetrics extends BootDeviceMetrics {
             retentions: this.options.retentions,
             tStorage: StorageTypes.Uint64,
             vStorage: StorageTypes.Float,
-            CInterval: IntervalMs
+            CInterval: Interval
         })
     }
 

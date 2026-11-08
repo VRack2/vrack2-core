@@ -3,7 +3,7 @@
  * accumulation with the `scale` option, actions (reset/set.value) with
  * requirement validation and the onBeforeAction veto, output-port wiring to a
  * connected device, the `count` metric (writes/reads/rollup/aggregates against
- * vrack-db via JournalDbMetrics, points-limit, malformed input), and storage
+ * vrack2-journal-db via JournalDbMetrics, points-limit, malformed input), and storage
  * persistence across two processes.
  */
 import { describe, it, expect } from 'vitest'
@@ -141,7 +141,7 @@ describe('Counter: input, actions, output, metric, storage', () => {
         expect(l.state.on).toBe(false)
     })
 
-    it('writes the count metric and reads it back from vrack-db', async () => {
+    it('writes the count metric and reads it back from the metrics journal', async () => {
         const mp = makeMP({
             devices: [{ id: 'Counter1', type: 'testkit.Counter', options: {} }],
             connections: [],
@@ -159,8 +159,9 @@ describe('Counter: input, actions, output, metric, storage', () => {
         const end = now + 15_000
         c.ports.input.data.push(5)
 
-        // dense series, { time, value } — the vrack-db SingleDB.read contract
-        // time is returned in seconds (vrack-db unit), matching VrackDbMetrics
+        // dense series, { time, value } — the JournalDbMetrics read contract;
+        // time is returned in seconds in both engines (VrackDbMetrics uses the
+        // vrack-db base Interval, MTU = second — see vrack-db-metrics.test.ts)
         const res = dm.read('Counter1', 'count', `${start}:${end}`, '15s')
         expect(res.relevant).toBe(true)
         expect(res.start).toBe(start / 1000)

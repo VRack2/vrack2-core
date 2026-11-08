@@ -1,7 +1,7 @@
 /**
  * Integration tests: the `testkit.Lamp` device — input -> state (on/brightness)
  * with the `maxBrightness` option, option range validation, the `brightness`
- * metric read back from vrack-db, and the shared single-metrics-table behavior
+ * metric read back from the metrics journal (vrack2-journal-db), and the shared single-metrics-table behavior
  * (group members, undeclared names, malformed group patterns, points limit).
  */
 import { describe, it, expect } from 'vitest'
@@ -47,7 +47,7 @@ describe('Lamp: input, output, metric', () => {
         expect(hasCode(err, 'VR_NOT_PASS')).toBe(true)
     })
 
-    it('writes the brightness metric and reads it back from vrack-db', async () => {
+    it('writes the brightness metric and reads it back from the metrics journal', async () => {
         const mp = makeMP({
             devices: [{ id: 'Lamp1', type: 'testkit.Lamp', options: {} }],
             connections: [],

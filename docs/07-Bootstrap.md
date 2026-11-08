@@ -165,7 +165,7 @@ Boot-классы владеют ресурсами уровня процесс�
 - `device.metric` → пишет строку `{ ts, dev, met, value }` в единую таблицу `metrics`. Любое имя пишется молча — декларация не является разрешением.
 
 Методы `JournalDbMetrics`: `has(device, name)`, `read(device, name, period, precision, func?)`, `aggregate(device, name, period)` (всегда `avg`), `percentile(device, name, period, p)`.
-Методы `VrackDbMetrics` (in-memory, обратная совместимость): `has(device, name)`, `read(device, name, period, precision, func?)` — та же форма `read()`; опция `retentions` задаётся **сервисно** и применяется всем метрикам (единица времени — ms); незадекларированные имена создают серии лениво при первой записи.
+Методы `VrackDbMetrics` (in-memory, обратная совместимость): `has(device, name)`, `read(device, name, period, precision, func?)` — та же форма `read()`; опция `retentions` задаётся **сервисно** и применяется всем метрикам (единица времени — секунды, базовый `Interval` vrack-db, как у `JournalDbMetrics`); незадекларированные имена создают серии лениво при первой записи.
 
 ### `StructureStorage`
 

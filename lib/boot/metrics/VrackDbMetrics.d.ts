@@ -13,7 +13,9 @@ import BootDeviceMetrics from "./BootDeviceMetrics";
  *
  * Using a database vrack-db. Collects and stores container metrics in memory.
  * Retention is service-level (`retentions` boot-class option) and applies to
- * every metric; the time unit is always ms. Metric declarations are metadata:
+ * every metric; the time unit is always seconds (vrack-db base `Interval`,
+ * MTU = second — the same read() unit as JournalDbMetrics). Metric
+ * declarations are metadata:
  * exact declarations create the series up front, group members and
  * undeclared names create it lazily on the first write.
  *
