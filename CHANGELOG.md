@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026.11.03 — 2.0.0 (breaking)
+## 2026.11.12 — 2.0.0 (breaking)
+
+### 2026.11.12
+
+#### Chores (pre-release audit)
+
+- **Тесты больше не пишут в корень репозитория**: `service-bootlist.test.ts` запускает ядерные дефолтные boot-классы с их относительными путями по умолчанию (`./structure`), из-за чего каждый `npm test` создавал/обновлял `structure/itest.json` в корне. Тесты файла выполняются с `cwd` во временном каталоге (`process.chdir` в `beforeEach`/`afterEach`, пути фикстур абсолютны). Удалены залежалые артефакты `journals/`, `structure/`, `storage/`; в `.gitignore` добавлен `/storage` (раньше игнорировались только `structure/` и `journals/`).
+- Документация приведена к контракту 2.0.0: в [00-Overview](docs/00-Overview.md) убрана строка о том, что `ServiceLoader` «умеет добавлять и удалять устройства в работающем сервисе» (выведено из публичного контракта); в преамбуле [07-Bootstrap](docs/07-Bootstrap.md) устаревший счётчик «пять стандартных boot-классов» заменён на «ядерные (`DEFAULT_BOOTLIST`) и опциональные (opt-in)».
+- `vitest.config.mts`: `__dirname` → `import.meta.dirname` (убрано предупреждение Vite о будущем дефолте `configLoader: 'native'`).
 
 ### 2026.11.08
 

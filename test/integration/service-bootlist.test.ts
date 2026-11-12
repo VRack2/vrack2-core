@@ -3,7 +3,7 @@
  * composed from three layers (service file -> conf file -> constructor argument),
  * including custom paths, options-only merges, removal (null), and precedence.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import path from 'path'
 import fs from 'fs'
 import {
@@ -16,6 +16,13 @@ import * as testkit from 'testkit'
 import { FIXTURES, useTmpDir } from './service-helpers'
 
 const tmpDir = useTmpDir()
+
+// Core default boot classes (StructureStorage / DeviceFileStorage) keep their
+// relative default dirs ('./structure'), so run each test with cwd inside the
+// per-test tmp dir to keep the repo clean. All fixture paths are absolute.
+const repoCwd = process.cwd()
+beforeEach(() => { process.chdir(tmpDir()) })
+afterEach(() => { process.chdir(repoCwd) })
 
 describe('Layered boot-list config', () => {
 

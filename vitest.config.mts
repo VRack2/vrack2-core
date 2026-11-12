@@ -7,9 +7,9 @@ export default defineConfig({
             // Tests import the framework by its package name.
             // Map it to the live TypeScript source (not lib/) so tests
             // always run against the current code without a build step.
-            'vrack2-core': path.resolve(__dirname, 'src/index.ts'),
+            'vrack2-core': path.resolve(import.meta.dirname, 'src/index.ts'),
             // Boot-class fixtures for integration tests (imported as 'testkit.*')
-            'testkit': path.resolve(__dirname, 'test/fixtures/boot/index.js'),
+            'testkit': path.resolve(import.meta.dirname, 'test/fixtures/boot/index.js'),
         },
     },
     test: {
