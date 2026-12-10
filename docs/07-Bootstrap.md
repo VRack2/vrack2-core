@@ -1,10 +1,5 @@
 # 07 — Bootstrap и boot-классы
 
-> **Зачем читать:** понимать, как расширяется контейнер «сверху»: что такое boot-класс, как он загружается, и что делают стандартные boot-классы — ядерные (входят в `MainProcess.DEFAULT_BOOTLIST`) и опциональные (opt-in).
-> **Кому:** интеграторам и авторам boot-классов.
->
-> ← [06-Container](06-Container.md) · [Далее: 08-Errors](08-Errors.md) →
-
 ## Что такое boot-класс
 
 Boot-класс — служебный модуль, работающий **вместе с** контейнером: слушает его события и оказывает вспомогательные услуги — сохраняет состояние устройств на диск, пишет метрики в базу, ведёт реестр доступных устройств.
@@ -20,7 +15,7 @@ Boot-класс — служебный модуль, работающий **вм
 ```ts
 class MyBoot extends BootClass {
     id: string                 // уникальный id из списка
-    type: string               // путь к классу, 'vendor.MyBoot'
+    type: string               // имя класса (ExClass.name), например 'MyBoot'
     Container: Container       // контейнер, для которого загружен
     options: object            // опции из списка (валидируются)
 
@@ -37,9 +32,8 @@ class MyBoot extends BootClass {
 ## `Bootstrap` лоадер
 
 ```ts
-interface IBootListConfig {
-    [id: string]: { path: string, options: { [key: string]: any } }
-}
+interface IBootstrapEntry { path?: string, options: { [key: string]: any } }
+interface IBootListConfig { [id: string]: IBootstrapEntry | null }
 
 new Bootstrap(config)
 await bootstrap.loadBootList(Container)
@@ -70,7 +64,7 @@ await bootstrap.destroyAll()   // graceful-остановка ВСЕХ boot-кл
 для каждого загруженного: await onStartAsync()
 ```
 
-Ошибки: `BTSP_CLASS_ID_NOT_FOUND`, `BTSP_INSTANCE_OF_INCORRECT`, `BTSP_TERMINATE_FAILED`.
+Ошибки: `BTSP_BAD_BOOTLIST` (некорректная запись), `BTSP_INSTANCE_OF_INCORRECT` (класс не `BootClass`/`Device`); `getBootClass()` — `BTSP_CLASS_ID_NOT_FOUND`; `destroyAll()` — `BTSP_TERMINATE_FAILED`.
 
 ### `destroyAll()` — остановка boot-классов
 
@@ -320,7 +314,7 @@ const DEFAULT_BOOTLIST = {
 
 Входные слои `mergeBootList()` не мутируются; порядок первого появления id сохраняется. Типы: `IBootListConfig` (мапа id → запись/`null`), `IBootstrapEntry` (`path?` + `options`).
 
-Пример — переопределение DeviceMetrics и отключение DeviceFileStorage из файла сервиса:
+Пример — переопределение DeviceMetrics и отключение файлового хранилища (id `DeviceStorage`) из файла сервиса:
 
 ```json
 {
@@ -328,7 +322,7 @@ const DEFAULT_BOOTLIST = {
   "connections": [],
   "bootstrap": {
     "DeviceMetrics": { "options": { "retention": "10s:1h, 1h:30d" } },
-    "DeviceFileStorage": null
+    "DeviceStorage": null
   }
 }
 ```

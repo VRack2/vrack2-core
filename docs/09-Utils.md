@@ -1,10 +1,5 @@
 # 09 — Утилиты (Utils)
 
-> **Зачем читать:** знать, какие вспомогательные классы даёт ядро и как они применяются (импорт классов, воркеры, реактивность).
-> **Кому:** авторам устройств и интеграторам.
->
-> ← [08-Errors](08-Errors.md) · [Далее: 10-Standalone](10-Standalone.md) →
-
 ## `Utility`
 
 Вспомогательный класс, экспортируется публично (`import { Utility } from 'vrack2-core'`).
@@ -30,7 +25,7 @@
 | `isDir(path)` / `isFile(path)` | Проверка типа пути. |
 | `tryJsonParse(raw)` | Парсинг JSON; `IM_JSON_INCORRECT`. |
 | `systemPath()` | Текущая рабочая директория (`process.cwd()`). |
-| `camelize('input.device.port')` | `inputDevicePort` (используется в `DevicePort`/`Device` для имён хендлеров). |
+| `camelize('input.device.port')` | `inputDevicePort` (используется в `Container`/`Device` для имён хендлеров). |
 
 ## `UniversalWorker`
 

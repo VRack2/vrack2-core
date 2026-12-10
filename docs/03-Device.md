@@ -1,10 +1,5 @@
 # 03 — Устройство (Device)
 
-> **Зачем читать:** это справочник по авторству устройства: какие методы реализовать, какие свойства заполняет ядро, какие сообщения можно слать.
-> **Кому:** авторам устройств.
->
-> ← [02-AppStructure](02-AppStructure.md) · [Далее: 04-Ports-Actions-Metrics](04-Ports-Actions-Metrics.md) →
-
 ## Что такое устройство
 
 Устройство — единица сервиса: класс, наследующий `Device` (экспортируется как `default`). Ядро не знает, что устройство делает; оно лишь вызывает объявленные lifecycle-методы и подключает объявленные порты, actions и метрики.
@@ -35,8 +30,8 @@ export default class MyDevice extends Device {
 Порядок фиксирован ядром (полная последовательность — [01-Architecture](01-Architecture.md), раздел «Как сервис поднимается»):
 
 1. `new MyDevice(id, type, Container)` — конструктор.
-2. Копирование опций из конфига, вызов `prepareOptions()` — **подготовка опций до валидации** (производные значения, преобразования).
-3. `Validator.validate(this.checkOptions(), this.options)` — валидация опций; при неудаче — `VR_NOT_PASS` (обёрнут в `SLDR_ERROR_PREPARE_OPTIONS` → `SLDR_ERROR_INIT_DEVICE`).
+2. Копирование опций из конфига, вызов `prepareOptions()` — **подготовка опций до валидации** (производные значения, преобразования); сбой — `SLDR_ERROR_PREPARE_OPTIONS`.
+3. `Validator.validate(this.checkOptions(), this.options)` — валидация опций; при неудаче — `VR_NOT_PASS` (вложен в `SLDR_ERROR_INIT_DEVICE`, который оборачивает ошибки шага создания устройства).
 4. `Container.registerDevice()`:
     - `onRegister()` — **входная точка инициализации**: порты ещё не созданы, shares доступны; здесь назначаются функции для динамических портов;
    - проверка actions: для каждой action должен существовать хендлер;
@@ -62,7 +57,7 @@ export default class MyDevice extends Device {
  | `onBeforeAction(action, data)` | нет | вызывается в `deviceAction()` **после** валидации аргументов, **перед** хендлером action; возвращение `false` отменяет action (`CONT_DEVICE_ACTION_VETOED`) |
  | `onDestroy()` | нет | только внутренней механикой контейнера (вне публичного контракта); при обычной остановке сервиса не вызывается |
 
-Состояния: `CREATED → RUNNING → STOPPED` (остановка обратима). Управление состоянием — только за контейнером.
+Состояния (`IDeviceStatus.state`): `registered → started → stopped` (остановка обратима). Управление состоянием — только за контейнером.
 
 ## Декларативные методы
 

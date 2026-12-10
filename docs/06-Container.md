@@ -1,10 +1,5 @@
 # 06 — Контейнер (Container)
 
-> **Зачем читать:** понимать, что хранит контейнер, как устройства регистрируются, запускаются и останавливаются.
-> **Кому:** авторам устройств и хост-процессам.
->
-> ← [05-Validator](05-Validator.md) · [Далее: 07-Bootstrap](07-Bootstrap.md) →
-
 ## Назначение
 
 `Container` — место, где устройства живут и работают: хранит все устройства и их состояние, передаёт события между устройствами и наружу, выполняет действия устройств. Наследует `EventEmitter`.
@@ -17,7 +12,7 @@
 - запуском и остановкой устройств (`runStart` / `stopDevice` / `stopAll`);
 - статусами устройств (`deviceStatus`) — по записи `IDeviceStatus` на каждое зарегистрированное устройство.
 
-Конфигурацией сервиса и созданием устройств не владеет — это `ServiceLoader` ([01-Architecture](01-Architecture.md), § «MainProcess + ServiceLoader»).
+Конфигурацией сервиса и созданием устройств не владеет — это `ServiceLoader` ([01-Architecture](01-Architecture.md), § «Из чего состоит система»).
 
 ```ts
 constructor(id: string, bootstrap: Bootstrap)
@@ -107,10 +102,12 @@ emit('service.stop.end')
 ```
 deviceAction('Counter1', 'set.value', { value: 42 })
   → проверка устройства (CONT_DEVICE_NF)
-  → проверка started (CONT_DEVICE_STOPPED)         // остановленное устройство не выполняет actions
+  → проверка started (CONT_DEVICE_STOPPED)         // не запущенное (registered/stopped) устройство не выполняет actions
   → проверка action (CONT_DEVICE_ACTION_NF)
   → проверка хендлера (CONT_DEVICE_ACTION_HANDLER_NF)
   → Validator.validate(action.requirements, data)   // fail-closed
+  → emit 'device.action.before' { device, data: имяAction, trace: аргументы }
+  → dev.onBeforeAction(action, data)               // возврат false → CONT_DEVICE_ACTION_VETOED
   → await dev.actionSetValue(data)                  // результат возвращается вызывающему
 ```
 
@@ -127,6 +124,8 @@ deviceAction('Counter1', 'set.value', { value: 42 })
     inputs:  { [port]: [{ device, port }] },
     ports:   Array<IDeviceStructurePort>,  // { port, direct: 'input'|'output', ...IPort }
     metrics: { [name]: IMetricSettings },
+    publish?: { [key: string]: string },   // объявленные публикации ресурсов
+    resolve?: { [key: string]: string },   // объявленные требования ресурсов
     settings: { [key]: any },
     display?: { header_bg?, body_bg?, group_bg?, is_rotated?, row?, col? }
   }
@@ -233,6 +232,7 @@ const shared = this.resolve('Provider.data')
 | `device.startAsync` | `id` | Перед `onStartAsync()` устройства. |
 | `service.ready.begin` / `service.ready` | — | Конец `runStart()` (сервис собран). |
 | `device.stop` | `id` | При `stopDevice()` — **до** хуков `onStop()` / `onStopAsync()`. |
+| `device.action.before` | `{ device, data: имяAction, trace: аргументы }` | В `deviceAction()` — после валидации аргументов, до хука `onBeforeAction()`. |
 | `service.stop.begin` / `service.stop.end` | — | Начало / конец `stopAll()` (выдаются всегда, даже если остановленных устройств нет). |
 | `service.connection` | `{ outputDevice, outputPort, inputDevice, inputPort }` | При установлении соединения (загрузка сервиса). |
 | `device.metric.register` | `{ device, data, trace }` | При `registerDevice()`. |

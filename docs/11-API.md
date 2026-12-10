@@ -29,10 +29,10 @@ lifecycle-хуки `preProcess`/`process`/`processPromise`/`stop`/`stopPromise`/
 
 | Экспорт | Назначение | since | deprecated |
 |---|---|---|---|
-| `Action` | Базовый класс action устройства (декларативное описание). | 2.0.0 | — |
-| `BasicAction` | Стандартная реализация `Action` (`.name()`, `.requirements()`, `.returns()`, `.description()`). | 2.0.0 | — |
+| `Action` | Фабрика описаний actions: `Action.global()` (стандартный тип action). | 2.0.0 | — |
+| `BasicAction` | Стандартная реализация `Action` (`.requirements()`, `.returns()`, `.description()`). | 2.0.0 | — |
 | `BasicPort` | Базовый класс портов устройства. | 2.0.0 | — |
-| `BasicType` | Базовый валидационный тип — блок `Rule` (`.required()`, `.min()`, …). | 2.0.0 | — |
+| `BasicType` | Базовый валидационный тип — блок `Rule` (`.required()`, `.description()`, `.message()`, …). | 2.0.0 | — |
 | `BootClass` | Базовый класс boot-классов (lifecycle `onStart()` / `onStartAsync()` / `onDestroy()`). | 2.0.0 | — |
 | `BootDatabase` | Машина состояний БД сервиса (`pending → ready → closed`), транзакции `acquire()`. | 2026.09.22 | — |
 | `BootDatabaseMemory` | Адаптер БД: in-memory (`file = ':memory:'`), данные живут до конца процесса. | 2026.09.22 | — |
@@ -43,7 +43,7 @@ lifecycle-хуки `preProcess`/`process`/`processPromise`/`stop`/`stopPromise`/
 | `CoreError` | Класс кодированной ошибки (бросается для ожидаемых сбоев). | 2.0.0 | — |
 | `Device` | Базовый класс устройств (входы, выходы, actions, метрики, опции, lifecycle). | 2.0.0 | — |
 | `DeviceConnect` | Внутренний класс-связка выходного и входного порта. | 2.0.0 | — |
-| `DeviceFileStorage` | Boot-класс (обязателен): персистентность состояния/метрик устройства на диск. | 2.0.0 | — |
+| `DeviceFileStorage` | Boot-класс (ядерный, включён по умолчанию, id `DeviceStorage`): персистентность состояния устройства (`storage`) на диск. | 2.0.0 | — |
 | `DeviceManager` | Boot-класс (обязателен): реестр устройств, резолв `vendor.Class`. | 2.0.0 | — |
 | `DevicePort` | Рантайм-класс порта (push, соединения, одноразовые слушатели). | 2.0.0 | — |
 | `ErrorManager` | Синглтон-реестр кодовых ошибок (`register`/`registerMany`/`make`/`isCode`). | 2.0.0 | — |
@@ -57,7 +57,7 @@ lifecycle-хуки `preProcess`/`process`/`processPromise`/`stop`/`stopPromise`/
 | `PortLogger` | Boot-класс (opt-in): журналирует трафик выходных портов (событие `device.port`, кроме портов с `noCapture()`) в `port_log` (`vrack2-journal-db`, общий каталог с `ServiceLogger`); опция `enabled` (default `true`) + живое `enable()`/`disable()`; `DB`/`table`/`query()`/`tail()`/`count()`/`truncate()`. | 2026.10.12 | — |
 | `ReactiveRef` | Утилита реактивной ссылки (независима от `Device.shares`). | 2026.09.11 | — |
 | `ReturnPort` | Порт типа `return`. | 2.0.0 | — |
-| `Rule` | Фабрика правил валидации (`.string()`, `.number()`, `.required()`, …). | 2.0.0 | — |
+| `Rule` | Фабрика правил валидации (`.any()`, `.number()`, `.string()`, `.object()`, `.array()`, `.boolean()`, `.function()`). | 2.0.0 | — |
 | `ServiceLoader` | Собирает сервис из `service.json`: резолв классов, валидация, связь портов. | 2.0.0 | — |
 | `ServiceLogger` | Boot-класс (opt-in): журналирует события устройств (все каналы, кроме `render`) в `device_log` (`vrack2-journal-db`); опция `enabled` (default `true`) + живое `enable()`/`disable()`; `DB`/`table`/`query()`/`tail()`/`count()`/`truncate()`. | 2026.10.11 | — |
 | `StandardPort` | Порт типа `standard`. | 2.0.0 | — |

@@ -1,10 +1,5 @@
 # 10 — Standalone-запуск сервиса
 
-> **Зачем читать:** запустить сервис vrack2-core вне полноценного рантайма VRack2 — в своём собственном Node-процессе или воркере.
-> **Кому:** авторам сервисов, которым нужен независимый процесс/воркер.
->
-> ← [09-Utils](09-Utils.md) · [Назад: 00-Overview](00-Overview.md) →
-
 ## Когда нужен standalone
 
 Standalone-запуск — это сервис vrack2-core, работающий в своём собственном Node-процессе (или воркере), без внешнего VRack2-рантайма. Всё, что нужно: `vrack2-core`, директории устройств и конфиг сервиса.
@@ -109,7 +104,7 @@ async function run() {
         service,
         bootstrap: {
             DeviceManager:     { path: 'vrack2-core.DeviceManager',     options: { dir: './devices' } },
-            DeviceFileStorage: { path: 'vrack2-core.DeviceFileStorage', options: { storageDir: './storage' } },
+            DeviceStorage:     { path: 'vrack2-core.DeviceFileStorage', options: { storageDir: './storage' } },
             StructureStorage:  { path: 'vrack2-core.StructureStorage',  options: { structureDir: './structure' } },
             // opt-in — раскомментируйте при необходимости:
             // DeviceMetrics:  { path: 'vrack2-core.JournalDbMetrics', options: { path: './journals' } },

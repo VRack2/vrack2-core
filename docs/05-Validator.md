@@ -1,10 +1,5 @@
 # 05 — Валидатор (Validator)
 
-> **Зачем читать:** понимать, как описываются правила опций, `requirements` и `returns`, как работает проверка и какие коды ошибок выдаёт.
-> **Кому:** авторам устройств и всем, кто читает правила.
->
-> ← [04-Ports-Actions-Metrics](04-Ports-Actions-Metrics.md) · [Далее: 06-Container](06-Container.md) →
-
 ## Что такое валидатор
 
 Валидатор — правила для данных и их проверка. Правила описываются цепочкой методов (`Rule.number().integer().min(1)...`), а проверяется всегда **объект**: каждое его свойство по своему правилу. Отдельное значение проверить нельзя — только свойство объекта:
@@ -30,11 +25,12 @@ Validator.validate(rules, { scale: 'x' }) // throw VR_NOT_PASS
 | Метод | Значение |
 |---|---|
 | `required()` | Поле обязательно. |
-| `default(value)` | Значение по умолчанию: если ключ отсутствует (`undefined`), записывается в объект. |
 | `description(text)` | Описание поля. |
 | `example(value)` | Пример допустимого значения. |
 | `message(template)` | Шаблон сообщения об ошибке; плейсхолдеры: `{value}` `{example}` `{default}` `{description}`. |
 | `export()` / `toJSON()` | Снимок правила (read-only). |
+
+`default(value)` определён у каждого типа правила отдельно (`Rule.number().default(1)`, `Rule.string().default('')`, …): если ключ отсутствует (`undefined`), значение записывается в объект.
 
 ## Типы и их правила
 
@@ -61,7 +57,7 @@ Validator.validate(rules, { scale: 'x' }) // throw VR_NOT_PASS
 ## Результат
 
 - Успех: `true`; объект при этом может быть дополнен `default`-значениями.
-- Ошибка: выбрасывается исключение `VR_NOT_PASS` с отчётом `problems[]`: `{ type, code, fieldKey, description, rule, arg }`. У каждой проблемы `arg` — данные ошибки (например, `limit`, `key`, `index`).
+- Ошибка: выбрасывается исключение `VR_NOT_PASS` с отчётом `problems[]`: `{ type, fieldKey, description, rule, arg }` (`type` — код проблемы, например `VR_ERROR_REQUIRED`). У каждой проблемы `arg` — данные ошибки (например, `limit`, `key`, `index`).
 
 ## Примеры
 

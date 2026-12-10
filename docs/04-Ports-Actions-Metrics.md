@@ -1,10 +1,5 @@
 # 04 — Порты, Actions, Метрики
 
-> **Зачем читать:** знать, как объявлять порты, соединять устройства, описывать actions с requirements и метрики с retentions.
-> **Кому:** авторам устройств.
->
-> ← [03-Device](03-Device.md) · [Далее: 05-Validator](05-Validator.md) →
-
 ## Порты
 
 ### Виды
@@ -110,8 +105,8 @@ actionSetValue(data) {
 | `description(text)` | Описание action. |
 
 - Метод action принимает **ровно один объект**.
-- Для каждой action обязателен хендлер: action `test.action` → метод `actionTestAction`. При регистрации отсутствие проверяется (`CONT_DEVICE_ACTION_NF` / `CONT_DEVICE_ACTION_HANDLER_NF`).
-- Вызов: `Container.deviceAction(device, 'action.name', data)` — устройство должно работать (`running`), иначе `CONT_DEVICE_STOPPED`; далее валидирует `requirements`, эмитит `device.action.before` и вызывает хук `onBeforeAction()` (возврат `false` → `CONT_DEVICE_ACTION_VETOED`), после чего — хендлер; результат возвращается вызывающему.
+- Для каждой action обязателен хендлер: action `test.action` → метод `actionTestAction`. При регистрации отсутствие хендлера проверяется (`CONT_DEVICE_ACTION_NF`); при вызове — `CONT_DEVICE_ACTION_NF` / `CONT_DEVICE_ACTION_HANDLER_NF`.
+- Вызов: `Container.deviceAction(device, 'action.name', data)` — устройство должно быть запущено (в множестве `started`), иначе `CONT_DEVICE_STOPPED`; далее валидирует `requirements`, эмитит `device.action.before` и вызывает хук `onBeforeAction()` (возврат `false` → `CONT_DEVICE_ACTION_VETOED`), после чего — хендлер; результат возвращается вызывающему.
 - `onBeforeAction(action, data)` — хук, объявленный в `Device`, вызывается ядром в `deviceAction()` после валидации аргументов, перед хендлером action. Возвращает `true` (разрешить) или `false` (отменить action).
 
 ## Метрики
